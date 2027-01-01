@@ -40,3 +40,15 @@ python -m unittest -v
 The included tests use a local mock streaming API. They validate metric calculations and the CLI, not actual GPU performance. **No AMD GPU benchmark results have been collected yet.** The next milestone is a real MI300X run after authorized compute access becomes available.
 
 Further reading: [AMD ROCm documentation](https://rocm.docs.amd.com/) and [vLLM documentation](https://docs.vllm.ai/).
+
+## Repeatable ROCm experiment matrix
+
+The [research plan](RESEARCH_PLAN.md) defines a proposed MI300X study with a bounded compute budget and reproducible deliverables. The matrix runner records version metadata, SHA-256 of the benchmark code, per-run JSON, and a CSV summary including failed cases.
+
+Preview the complete matrix without calling a server or spending compute:
+
+```bash
+python matrix.py --model YOUR_SERVED_MODEL --revision YOUR_CHECKPOINT_REVISION --precision bf16 --gpu "AMD Instinct MI300X" --rocm YOUR_ROCM_VERSION --engine YOUR_VLLM_VERSION --run-dir results-bf16 --dry-run
+```
+
+Remove `--dry-run` only after deploying the selected model on authorized compute. Run INT4 separately with its checkpoint revision and a different output directory. Review the [VRAM planner](https://github.com/Danil2996/llm-vram-planner) before allocating a large model. Do not equate synthetic API tests with GPU performance results.
